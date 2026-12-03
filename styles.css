@@ -116,6 +116,9 @@ h1 em { display: block; font-weight: 400; color: #674759; }
 .band-drawing { width: 100%; height: 100%; }
 .band-drawing .rose { --ribbon: #cf9d98; --edge: #f1c8bd; }
 .band-drawing .green { --ribbon: #97b8a8; --edge: #d9e7db; }
+/* Eugene first: strands swap colour so each runs on its tutor's side. */
+[data-first="eugene"] .band-drawing .rose { --ribbon: #97b8a8; --edge: #d9e7db; }
+[data-first="eugene"] .band-drawing .green { --ribbon: #cf9d98; --edge: #f1c8bd; }
 .band-drawing .ribbon { stroke: var(--ribbon); }
 .band-drawing .selvedge { stroke: var(--edge); stroke-width: .85; }
 .band-drawing .crease { stroke: #66504b; }

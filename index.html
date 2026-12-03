@@ -8,6 +8,19 @@
   <title>Barney &amp; Eugene — Computer Science, Physics &amp; Maths tutoring</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Equal chance of Barney or Eugene going first (?first=barney|eugene forces one, for checking).
+    (function () {
+      var q = /[?&]first=(barney|eugene)/.exec(location.search);
+      var first = q ? q[1] : (Math.random() < 0.5 ? 'barney' : 'eugene');
+      document.documentElement.dataset.first = first;
+      window.tutorOrder = function (root) {
+        if (first !== 'eugene' || !root) return;
+        var g = root.querySelector(':scope > .green'), r = root.querySelector(':scope > .rose');
+        if (g && r) r.before(g);
+      };
+    })();
+  </script>
   <script src="vendor/gsap/gsap.min.js" defer></script>
   <script src="vendor/gsap/CustomEase.min.js" defer></script>
   <script src="vendor/gsap/DrawSVGPlugin.min.js" defer></script>
@@ -102,6 +115,7 @@
             </figcaption>
           </figure>
         </div>
+        <script>tutorOrder(document.querySelector('.hero .portraits'));</script>
       </div>
       <div class="wrap hero-weave" data-band="hero" aria-hidden="true"></div>
     </section>
@@ -429,11 +443,11 @@
       <div class="wrap">
         <h2 id="contact-title">Ready to get started?</h2>
         <div class="contact-actions">
-          <div class="contact-option">
+          <div class="contact-option rose">
             <a class="email-button rose" href="mailto:ebarneytutoring@gmail.com"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg>Email Barney</a>
             <p class="address">ebarneytutoring<wbr>@gmail.com</p>
           </div>
-          <div class="contact-option">
+          <div class="contact-option green">
             <a class="email-button green" href="mailto:ekb25@ic.ac.uk" aria-describedby="eugene-email"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg>Email Eugene</a>
             <p class="address" id="eugene-email">ekb25@ic.ac.uk</p>
           </div>
@@ -449,6 +463,7 @@
         </div>
       </div>
     </section>
+    <script>['.offers-columns', '.profiles-columns', '.contact-actions'].forEach(function (s) { tutorOrder(document.querySelector(s)); });</script>
   </main>
 
   <footer>

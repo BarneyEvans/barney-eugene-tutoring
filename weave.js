@@ -223,7 +223,7 @@
     profilesRow && profilesCols && offerRose && offerGreen && profileRose && profileGreen
   );
 
-  let activeTutor = 'barney';
+  let activeTutor = document.documentElement.dataset.first === 'eugene' ? 'eugene' : 'barney';
   let tabbedMode = false;
   let tutorSwitchAnim = null;
   let pointerAnim = null;
