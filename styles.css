@@ -673,3 +673,7 @@ footer { border-top: 1px solid var(--rule); }
 
 /* enquiry form link: no black underline, the seedling line underlines it */
 .form-link, .form-link:hover { text-decoration: none; }
+
+/* phone menu: no browser flash over the icon or links when tapped */
+.menu-toggle, .mobile-menu-link, .mobile-menu-enquire { -webkit-tap-highlight-color: transparent; }
+.mobile-menu-link:active { opacity: .55; }

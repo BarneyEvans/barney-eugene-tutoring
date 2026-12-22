@@ -26,10 +26,15 @@
     return item;
   }
 
+  // While a phone menu link is travelling, the page sits at its destination and is slid into view.
+  let travel = null;
+  const travelShift = () => travel ? new DOMMatrixReadOnly(getComputedStyle(document.body).transform).m42 : 0;
+  const viewY = () => window.scrollY - travelShift();
+
   function measure() {
     vh = window.innerHeight;
-    maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-    const y = window.scrollY;
+    if (!travel) maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+    const y = viewY();
     for (const item of scenes) item.docTop = item.element.getBoundingClientRect().top + y;
   }
 
@@ -687,7 +692,7 @@
   renderMain(0);
 
   const loomScene = scene(lessonSection, (rTop, viewH, _docTop, leftToScroll) => {
-    if (pinnedStep !== null) return pinnedStep;
+    if (pinnedStep !== null) return settled[pinnedStep];
     const startY = viewH * (narrow.matches ? .64 : .60);
     const naturalEndY = viewH * .08;
     const reachableEndY = rTop - Math.max(0, leftToScroll - 36);
@@ -801,7 +806,7 @@
     let moving = false;
     if (geometryChanged) measure();
     if (needsTargets) {
-      const y = window.scrollY;
+      const y = viewY();
       const leftToScroll = maxScroll - y;
       for (const item of onscreen) {
         item.target = item.read(item.docTop - y, vh, item.docTop, leftToScroll);
@@ -892,7 +897,6 @@
   const menuOverlay = menu && menu.querySelector('.mobile-menu-overlay');
   const menuVeil = menu && menu.querySelector('.mobile-menu-veil');
   const menuPanel = menu && menu.querySelector('.mobile-menu-panel');
-  const menuItems = menuPanel ? [...menuPanel.querySelectorAll('.mobile-menu-link, .mobile-menu-enquire')] : [];
   const barTop = menuToggle && menuToggle.querySelector('.menu-bar-top');
   const barMid = menuToggle && menuToggle.querySelector('.menu-bar-mid');
   const barBot = menuToggle && menuToggle.querySelector('.menu-bar-bot');
@@ -957,19 +961,36 @@
     return [menuToggle, ...menuPanel.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')];
   }
 
+  // How the phone menu opens: uncovered from the top, links still. [closed, open, seconds to open, seconds to close]
+  const MENU_STYLES = {
+    unroll: [{clipPath: 'inset(0% 0% 100% 0%)'}, {clipPath: 'inset(0% 0% 0% 0%)'}, .32, .24]
+  };
+  let menuStyle = 'unroll';
+
+  // Runs from wherever the element is now, so tapping again midway simply turns it round.
+  function menuTween(el, to, seconds, easing) {
+    const now = getComputedStyle(el), from = {};
+    for (const key in to) from[key] = now[key];
+    el.getAnimations().forEach(a => a.cancel());
+    Object.assign(el.style, to);
+    if (seconds && Object.keys(to).length) el.animate([from, to], {duration: seconds * 1000, easing});
+  }
+
+  function moveMenu(open, seconds) {
+    const easing = open ? 'cubic-bezier(.25, .7, .2, 1)' : 'cubic-bezier(.4, 0, .6, 1)';
+    menuTween(menuPanel, MENU_STYLES[menuStyle][open ? 1 : 0], seconds, easing);
+    menuTween(menuVeil, {opacity: open ? '1' : '0'}, seconds, 'ease-out');
+  }
+
   function setMenuClosedProps() {
-    gsap.set(menuPanel, {yPercent: -100});
-    gsap.set(menuVeil, {opacity: 0});
-    gsap.set(menuItems, {opacity: 0, y: 8});
+    moveMenu(false, 0);
     gsap.set(barTop, {svgOrigin: '12 7', y: 0, rotation: 0});
     gsap.set(barMid, {svgOrigin: '12 12', opacity: 1, scaleX: 1});
     gsap.set(barBot, {svgOrigin: '12 17', y: 0, rotation: 0});
   }
 
   function setMenuOpenProps() {
-    gsap.set(menuPanel, {yPercent: 0});
-    gsap.set(menuVeil, {opacity: 1});
-    gsap.set(menuItems, {opacity: 1, y: 0});
+    moveMenu(true, 0);
     gsap.set(barTop, {svgOrigin: '12 7', y: 5, rotation: 45});
     gsap.set(barMid, {svgOrigin: '12 12', opacity: 0, scaleX: 0.4});
     gsap.set(barBot, {svgOrigin: '12 17', y: -5, rotation: -45});
@@ -996,26 +1017,20 @@
 
     if (wasHidden) setMenuClosedProps();
 
-    const rem = clamp(Math.abs(Number(gsap.getProperty(menuPanel, 'yPercent')) || 0) / 100);
-    const panelDur = wasHidden ? 0.34 : mix(0.16, 0.34, rem);
-    const veilDur = wasHidden ? 0.32 : mix(0.15, 0.32, rem);
-    const iconDur = wasHidden ? 0.28 : mix(0.14, 0.28, rem);
-    const cascadeAt = wasHidden ? 0.12 : (rem > 0.5 ? 0.10 : 0.03);
-
+    const openDur = MENU_STYLES[menuStyle][2];
+    moveMenu(true, openDur);
+    const iconDur = 0.28;
     menuAnim = gsap.timeline({
-      defaults: {ease: 'calm'},
+      defaults: {ease: 'calm', duration: iconDur},
       onComplete() { menuAnim = null; }
     });
     menuAnim
-      .to(menuPanel, {yPercent: 0, duration: panelDur}, 0)
-      .to(menuVeil, {opacity: 1, duration: veilDur}, 0)
-      .to(barTop, {y: 5, rotation: 45, duration: iconDur}, 0)
-      .to(barBot, {y: -5, rotation: -45, duration: iconDur}, 0)
-      .to(barMid, {opacity: 0, scaleX: 0.4, duration: iconDur * 0.5}, 0)
-      .to(menuItems, {opacity: 1, y: 0, duration: 0.18, stagger: 0.04}, cascadeAt);
+      .to(barTop, {y: 5, rotation: 45}, 0)
+      .to(barBot, {y: -5, rotation: -45}, 0)
+      .to(barMid, {opacity: 0, scaleX: 0.4, duration: iconDur * 0.5}, 0);
   }
 
-  function closeMenu({returnFocus = false, immediate = false, onClosed = null} = {}) {
+  function closeMenu({returnFocus = false, immediate = false, swift = false, onClosed = null} = {}) {
     if (!menu || !menuToggle || !menuOverlay) return;
     if (!menuOpen && menuOverlay.hidden) {
       if (onClosed) onClosed();
@@ -1048,22 +1063,19 @@
       return;
     }
 
-    const openFrac = clamp(1 - Math.abs(Number(gsap.getProperty(menuPanel, 'yPercent')) || 0) / 100);
-    const closeDur = mix(0.14, 0.28, openFrac);
+    const closeDur = MENU_STYLES[menuStyle][3] * (swift ? 0.8 : 1);
+    moveMenu(false, closeDur);
+    if (swift) unlockScroll();
 
     menuAnim = gsap.timeline({
       defaults: {ease: 'calm'},
-      onComplete() {
-        menuAnim = null;
-        finish();
-      }
+      onComplete() { menuAnim = null; }
     });
     menuAnim
-      .to(menuPanel, {yPercent: -100, duration: closeDur}, 0)
-      .to(menuVeil, {opacity: 0, duration: closeDur}, 0)
-      .to(barTop, {y: 0, rotation: 0, duration: closeDur * 0.9}, 0)
-      .to(barBot, {y: 0, rotation: 0, duration: closeDur * 0.9}, 0)
-      .to(barMid, {opacity: 1, scaleX: 1, duration: closeDur * 0.65}, closeDur * 0.25);
+      .to(barTop, {y: 0, rotation: 0, duration: 0.25}, 0)
+      .to(barBot, {y: 0, rotation: 0, duration: 0.25}, 0)
+      .to(barMid, {opacity: 1, scaleX: 1, duration: 0.18}, 0.07)
+      .call(finish, null, closeDur);
   }
 
   if (menuToggle) {
@@ -1159,12 +1171,56 @@
     unbindCancel();
   }
 
+  // Arriving at Contact from a link: the email buttons wiggle once, one just after the other.
+  function nudgeContact(target) {
+    if (target !== contactSection || reduce.matches || !document.body.animate) return;
+    contactSection.querySelectorAll('.email-button').forEach((button, i) => {
+      button.animate(
+        [0, -1.5, 1.3, -.9, .5, 0].map(turn => ({transform: `rotate(${turn}deg)`})),
+        {duration: 560, delay: i * 90, easing: 'ease-in-out'}
+      );
+    });
+  }
+
   function finishGlide(target, hash, pushHistory) {
     if (pushHistory && hash && location.hash !== hash) {
       try { history.pushState(null, '', hash); } catch (_) {}
     }
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
     target.focus({preventScroll: true});
+  }
+
+  function travelTo(target, hash, pushHistory, destY, startY) {
+    window.scrollTo({top: destY, behavior: 'instant'});
+    const shift = window.scrollY - startY;
+    travel = document.body.animate(
+      [{transform: `translateY(${shift}px)`}, {transform: 'translateY(0)'}],
+      {duration: 420 + 730 * clamp(Math.abs(shift) / 1800), easing: 'cubic-bezier(.36, 0, .14, 1)', fill: 'backwards'}
+    );
+    const slide = travel;
+    const follow = () => {
+      if (travel !== slide) return;
+      invalidate();
+      requestAnimationFrame(follow);
+    };
+    glide = {kill() {
+      const y = viewY();
+      travel = null;
+      slide.cancel();
+      window.scrollTo({top: y, behavior: 'instant'});
+      invalidate();
+    }};
+    bindCancel();
+    setTimeout(() => { if (travel === slide) nudgeContact(target); }, slide.effect.getTiming().duration * .93);
+    slide.onfinish = () => {
+      if (travel !== slide) return;
+      travel = null;
+      glide = null;
+      unbindCancel();
+      invalidate();
+      finishGlide(target, hash, pushHistory);
+    };
+    follow();
   }
 
   function startGlide(target, hash, pushHistory) {
@@ -1178,11 +1234,17 @@
         invalidate();
       }
       finishGlide(target, hash, pushHistory);
+      if (pushHistory) nudgeContact(target);
+      return;
+    }
+    if (pushHistory && narrow.matches && document.body.animate && window.DOMMatrixReadOnly) {
+      travelTo(target, hash, pushHistory, destY, startY);
       return;
     }
     const docMax = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     const duration = 0.6 + 0.7 * clamp(distance / Math.max(docMax, 1200));
     const state = {y: startY};
+    let nudged = !pushHistory;
     bindCancel();
     glide = gsap.to(state, {
       y: destY,
@@ -1191,6 +1253,10 @@
       onUpdate() {
         window.scrollTo(0, state.y);
         invalidate();
+        if (!nudged && this.progress() > .92) {
+          nudged = true;
+          nudgeContact(target);
+        }
       },
       onComplete() {
         glide = null;
@@ -1221,7 +1287,7 @@
         return;
       }
       e.preventDefault();
-      closeMenu({onClosed: () => startGlide(target, hash, true)});
+      closeMenu({swift: true, onClosed: () => startGlide(target, hash, true)});
       return;
     }
     if (reduce.matches) return;

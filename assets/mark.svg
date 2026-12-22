@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-<mask id="mark-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40"><rect width="40" height="40" fill="#fff"/><path fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" d="M21 21.6C20.6 16.4 16.8 11.2 10.6 7.6M19 21.6C19.4 16.4 23.2 11.2 29.4 7.6"/></mask>
-<g mask="url(#mark-cut)"><path fill="#cf9d98" d="M19.2 17.4Q1.6 18.4 2.6 2.2Q19.6 1.8 19.2 17.4Z"/><path fill="#9ab9aa" d="M20.8 17.4Q38.4 18.4 37.4 2.2Q20.4 1.8 20.8 17.4Z"/></g>
-<g fill="none" stroke="#bd8b89" stroke-linecap="round" stroke-linejoin="round">
-<path stroke-width="1.7" d="M19.8 23C19.4 17.5 15.5 12 9.6 8.6M20.2 23C20.6 17.5 24.5 12 30.4 8.6"/>
-<path stroke-width="2.5" d="M20 21.5V31.6"/>
-<path stroke-width="1.45" d="M20 31C18.3 33.3 15.6 34.6 13.3 34.6M20 31.5C19.4 33.6 18.6 35.4 17.8 36.8M20 31.5C20.6 33.6 21.4 35.4 22.2 36.8M20 31C21.7 33.3 24.4 34.6 26.7 34.6"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><g fill="none" stroke="#a87572" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="3" d="M20 34V13"/><path stroke-width="2.4" d="M20 26C20.5 22 24 21 27 17.5M20 26C19.5 22 16 21 13 17.5"/><path stroke-width="1.9" d="M20 33.6C18.6 35.8 15.6 37 12.6 37.1M20 33.6C21.4 35.8 24.4 37 27.4 37.1"/></g><path fill="#cf9d98" d="M11.8 20.8Q5.1 17.9 3.5 25.0Q10.2 27.9 11.8 20.8Z"/><path fill="#6f9a89" d="M10.9 16.5Q6.9 10.4 1.6 15.4Q5.6 21.5 10.9 16.5Z"/><path fill="#8fb3a3" d="M13.1 12.5Q13.2 5.2 6.0 6.4Q5.9 13.7 13.1 12.5Z"/><path fill="#6f9a89" d="M17.5 10.2Q21.6 4.2 14.9 1.3Q10.8 7.3 17.5 10.2Z"/><path fill="#cf9d98" d="M22.5 10.2Q29.2 7.3 25.1 1.3Q18.4 4.2 22.5 10.2Z"/><path fill="#6f9a89" d="M26.9 12.5Q34.1 13.7 34.0 6.4Q26.8 5.2 26.9 12.5Z"/><path fill="#8fb3a3" d="M29.1 16.5Q34.4 21.5 38.4 15.4Q33.1 10.4 29.1 16.5Z"/><path fill="#cf9d98" d="M28.2 20.8Q29.8 27.9 36.5 25.0Q34.9 17.9 28.2 20.8Z"/></svg>

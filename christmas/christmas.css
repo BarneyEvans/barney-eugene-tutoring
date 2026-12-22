@@ -1,0 +1,48 @@
+/* Christmas colours over the live site's own styles. Layout, type and motion are untouched. */
+:root {
+  --ivory: #fbf7f0; --shell: #f8ebe8; --parchment: #f9f4eb; --mint: #e8f0ea;
+  --pink: #d98883; --sage: #8dbba7;
+}
+h1 em { color: #8c3540; }
+.rose { --deep: #8f3a42; --shade: #c4696a; }
+.green { --deep: #2f5f4e; --shade: #6fa38d; }
+::selection { background: #cfe2d7; }
+
+/* ribbon */
+.band-drawing .rose, [data-first="eugene"] .band-drawing .green { --ribbon: #c4605f; }
+.band-drawing .green, [data-first="eugene"] .band-drawing .rose { --ribbon: #5c907b; }
+.hero-weave:empty::before { background: linear-gradient(90deg, #c4605f 46%, transparent 46% 54%, #5c907b 54%); }
+
+/* fir */
+.trunk-sage, .trunk-rose, .branch { stroke: #b08078; }
+.trunk-flare, .root-fill { fill: #b08078; }
+.trunk-sage { stroke-width: 8; }
+.b-l1 { stroke-width: 5.6; }
+.b-l2 { stroke-width: 4.8; }
+.b-l3 { stroke-width: 4; }
+.l-pine { fill: #6d9f8a; }
+.l-pine-deep { fill: #4f8370; }
+.l-pine-pale { fill: #8fb8a5; }
+.o-berry { fill: #bf5055; }
+.o-gold { fill: #dcb26a; }
+.tree-star { fill: #dcb26a; stroke: #dcb26a; stroke-width: 2.4; stroke-linejoin: round; }
+
+.time { color: #8f3a42; }
+.steps li[tabindex]:hover { background: rgba(196, 96, 95, .07); }
+.steps li.is-active { background: rgba(196, 96, 95, .12); }
+.step-pip { background: #dcb26a; opacity: .7; }
+.steps li.is-active .step-pip { background: #b8474f; }
+
+/* holly under the enquiry link */
+.contact-underline, .contact-stem { stroke: #5c907b; }
+.holly-a { fill: #5c907b; }
+.holly-b { fill: #477a67; }
+.holly-berry { fill: #b8474f; }
+
+@media (max-width: 760px) {
+  .tutor-panels {
+    --edge-rose: #a5474d; --edge-green: #477a67;
+    --panel-rose: #f8e9e6; --panel-green: #eaf2ec; --rule-green: #c6d8cd;
+  }
+  .offer.green::before { background: #5c907b; }
+}
